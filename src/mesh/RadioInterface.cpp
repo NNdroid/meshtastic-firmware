@@ -74,7 +74,7 @@ const RegionInfo regions[] = {
     /*
         https://lora-alliance.org/wp-content/uploads/2020/11/lorawan_regional_parameters_v1.0.3reva_0.pdf
      */
-    RDEF(CN, 470.0f, 510.0f, 100, 0, 19, true, false, false),
+    RDEF(CN, 470.0f, 510.0f, 100, 0, 3, true, false, false),
 
     /*
         https://lora-alliance.org/wp-content/uploads/2020/11/lorawan_regional_parameters_v1.0.3reva_0.pdf
@@ -953,6 +953,15 @@ void RadioInterface::limitPower(int8_t loraMaxPower)
 #endif
     if (power > loraMaxPower) // Clamp power to maximum defined level
         power = loraMaxPower;
+    
+    // ==========================================
+    // ！！！ra-01s-p 绝对不能超过3dbm ！！！
+    // ==========================================
+    if (power > 3) {
+        power = 3;
+        LOG_WARN("HARDWARE PROTECTION TRIGGERED: Clamped SX1268 output to 3dBm to save external PA!");
+    }
+    // ==========================================
 
     LOG_INFO("Final Tx power: %d dBm", power);
 }
